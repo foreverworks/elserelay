@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createCodexDriver, connectUnix } from "../src/drivers/codex.js";
 import { openClient } from "../scripts/live/codex.ts";
 import { createConnection } from "../src/drivers/codex/connection.js";
-import { isUnknownThreadMessage, threadListSchema, threadLoadedListSchema } from "../src/drivers/codex/wire.js";
+import { isUnknownThreadMessage, threadListSchema, threadLoadedListSchema, turnsListSchema } from "../src/drivers/codex/wire.js";
 
 const bin = process.env["CODEX_BIN"];
 const UNKNOWN = "01a20e02-9907-7ef2-adae-4a2cc98c5a0b";
@@ -97,6 +97,13 @@ describe.skipIf(bin === undefined)("the real codex app-server", () => {
     const deadline = Date.now() + 10_000;
     while ((await driver.status(id))?.activity !== "busy" && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 100));
     expect((await driver.status(id))?.activity).toBe("busy");
+    // The read that finds a turn asleep in clock.sleep: the running turn is the newest, in progress, with its items.
+    const check = open();
+    const turns = await check.call("thread/turns/list", { threadId: id, limit: 1, sortDirection: "desc", itemsView: "full" });
+    const parsed = turns.ok ? turnsListSchema.safeParse(turns.result) : undefined;
+    expect(parsed?.success).toBe(true);
+    expect(parsed?.data?.data[0]?.status).toBe("inProgress");
+    check.close();
 
     expect(await driver.deliver(id, "second")).toEqual({ ok: true, certainty: "confirmed" });
     const queued = await raw.rpc("thread/queue/list", { threadId: id });

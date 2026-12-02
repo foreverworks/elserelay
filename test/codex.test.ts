@@ -99,6 +99,14 @@ describe("status", () => {
     expect(await driver.status(ID)).toBeNull();
   });
 
+  it("reads a thread whose turn sleeps in clock.sleep as cold, so the broker keeps its messages waiting (#7)", async () => {
+    const { driver } = await start({
+      "thread/read": readOf({ type: "active", activeFlags: [] }),
+      "thread/turns/list": () => ({ result: { data: [{ id: "t1", status: "inProgress", items: [{ type: "sleep", id: "i1", durationMs: 60_000 }] }], nextCursor: null, backwardsCursor: null } }),
+    });
+    expect((await driver.status(ID))?.activity).toBe("cold");
+  });
+
   it("reads a stored thread that is not loaded as cold", async () => {
     const { driver } = await start({ "thread/read": readOf({ type: "notLoaded" }) });
     expect((await driver.status(ID))?.activity).toBe("cold");
@@ -121,6 +129,36 @@ describe("deliver", () => {
       const sent = s.received.find((frame) => frame.method === "thread/queue/add");
       expect(sent?.params).toEqual({ threadId: ID, clientUserMessageId: "msg-1", input: [{ type: "text", text: "later", text_elements: [] }] });
       expect(s.methods()).not.toContain("turn/start");
+      await s.close();
+      server = undefined;
+    }
+  });
+
+  it("does not queue behind a turn asleep in clock.sleep, where the message would never start (#7)", async () => {
+    const asleep = { result: { data: [{ id: "t1", status: "inProgress", items: [{ type: "userMessage", id: "i1" }, { type: "sleep", id: "i2", durationMs: 43_200_000 }] }], nextCursor: null, backwardsCursor: null } };
+    const { driver, server: s } = await start({ "thread/read": readOf({ type: "active", activeFlags: [] }), "thread/turns/list": () => asleep, "thread/queue/add": () => queued });
+    const delivered = await driver.deliver(ID, "wake up");
+    expect(delivered).toMatchObject({ ok: false, retry: true });
+    expect(!delivered.ok && delivered.detail).toContain("clock.sleep");
+    expect(s.methods()).not.toContain("thread/queue/add");
+    expect(s.methods()).not.toContain("turn/start");
+    const read = s.received.find((frame) => frame.method === "thread/turns/list");
+    expect(read?.params).toEqual({ threadId: ID, limit: 1, sortDirection: "desc", itemsView: "full" });
+  });
+
+  it("queues behind a turn whose sleep is over, or that the server cannot show", async () => {
+    const turns = (status: string, last: string) => () => ({ result: { data: [{ id: "t1", status, items: [{ type: last, id: "i1" }] }], nextCursor: null, backwardsCursor: null } });
+    const cases: Record<string, Handler>[] = [
+      { "thread/turns/list": turns("inProgress", "agentMessage") },
+      { "thread/turns/list": turns("completed", "sleep") },
+      { "thread/turns/list": () => ({ result: { data: [], nextCursor: null, backwardsCursor: null } }) },
+      { "thread/turns/list": () => ({ result: { turns: "not a list" } }) },
+      {},
+    ];
+    for (const extra of cases) {
+      const { driver, server: s } = await start({ "thread/read": readOf({ type: "active", activeFlags: [] }), "thread/queue/add": () => queued, ...extra });
+      expect(await driver.deliver(ID, "later")).toEqual({ ok: true, certainty: "confirmed" });
+      expect(s.methods()).toContain("thread/queue/add");
       await s.close();
       server = undefined;
     }
@@ -289,7 +327,7 @@ describe("the wire", () => {
     await busy.deliver(ID, "busy path");
     for (const sent of [...idle, ...server.methods()]) expect(ALLOWED_METHODS as readonly string[]).toContain(sent);
     expect(idle).toContain("turn/start");
-    expect(ALLOWED_METHODS).toEqual(["initialize", "initialized", "thread/list", "thread/loaded/list", "thread/read", "turn/start", "thread/queue/add"]);
+    expect(ALLOWED_METHODS).toEqual(["initialize", "initialized", "thread/list", "thread/loaded/list", "thread/read", "thread/turns/list", "turn/start", "thread/queue/add"]);
     expect(server.methods()).toContain("thread/queue/add");
   });
 });

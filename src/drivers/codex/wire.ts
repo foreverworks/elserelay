@@ -12,6 +12,7 @@ export const ALLOWED_METHODS = [
   "thread/list",
   "thread/loaded/list",
   "thread/read",
+  "thread/turns/list",
   "turn/start",
   "thread/queue/add",
 ] as const;
@@ -46,6 +47,8 @@ export type Thread = z.infer<typeof threadSchema>;
 export const threadListSchema = z.object({ data: z.array(threadSchema) });
 export const threadLoadedListSchema = z.object({ data: z.array(z.string()) });
 export const threadReadSchema = z.object({ thread: threadSchema });
+/** The newest turns, with their items: only a turn's status and the type of each item are read. */
+export const turnsListSchema = z.object({ data: z.array(z.object({ status: z.string(), items: z.array(z.object({ type: z.string() })) })) });
 export const turnStartSchema = z.object({ turn: z.object({ id: z.string() }) });
 export const queueAddSchema = z.object({ queuedSubmission: z.object({ id: z.string() }) });
 

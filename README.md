@@ -57,8 +57,9 @@ A Claude Code session decides for itself what it takes: one that holds or refuse
 messages from other sessions is not woken, and its socket does not say so
 ([docs/drivers/claude.md](docs/drivers/claude.md)).
 
-Known gap: a Codex turn that is asleep in its own timer does not start on a message
-until it ends ([docs/drivers/codex.md](docs/drivers/codex.md)).
+A Codex turn that is asleep in its own timer does not start on a message until it
+ends, so a message to it waits in the queue and is not reported as delivered until
+then ([docs/drivers/codex.md](docs/drivers/codex.md)).
 
 ## Run it
 

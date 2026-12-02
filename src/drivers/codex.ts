@@ -2,7 +2,9 @@
  * The Codex driver: a second client of the app-server the agent already runs.
  *
  * An idle thread gets `turn/start`, a busy one `thread/queue/add`, so a message
- * waits for the running turn and never joins it. The driver never resumes a
+ * waits for the running turn and never joins it. A turn asleep in `clock.sleep`
+ * never takes a queued message, so such a thread reads as cold and gets nothing
+ * until the turn ends. The driver never resumes a
  * thread, sends no per-turn overrides and never answers a request the server
  * makes of its clients (approvals included). The calls and their limits are in
  * `docs/drivers/codex.md`.
@@ -21,6 +23,7 @@ import {
   threadLoadedListSchema,
   threadReadSchema,
   turnStartSchema,
+  turnsListSchema,
   type Thread,
 } from "./codex/wire.js";
 
@@ -44,19 +47,23 @@ export type CodexOptions = {
 
 type Activity = Seen["activity"];
 
-const activityOf = (thread: Thread, loaded: boolean, now: number): Activity => {
+/** `asleep`: the thread's running turn is in `clock.sleep`, which the queue never interrupts. */
+const activityOf = (thread: Thread, loaded: boolean, now: number, asleep: boolean): Activity => {
   const kind = thread.status.type;
   if (!loaded || kind === "notLoaded") return "cold";
-  if (kind === "active") return "busy";
+  if (kind === "active") return asleep ? "cold" : "busy";
   if (kind === "idle") return now - thread.updatedAt * 1000 > COLD_AFTER_MS ? "cold" : "idle";
   return "unknown";
 };
 
-const seen = (thread: Thread, loaded: boolean, now: number): Seen => ({
+const seen = (thread: Thread, loaded: boolean, now: number, asleep: boolean): Seen => ({
   session: thread.id,
   title: thread.name ?? null,
-  activity: activityOf(thread, loaded, now),
+  activity: activityOf(thread, loaded, now, asleep),
 });
+
+const SLEEPING_TURN =
+  "the thread's turn is asleep in clock.sleep, where a queued message does not start until the sleep ends; the driver does not join a turn, so the message waits";
 
 const failureText = (failure: Failure): string => (failure.kind === "rpc" ? `the app-server answered: ${failure.message}` : failure.detail);
 
@@ -75,6 +82,23 @@ export const createCodexDriver = (options: CodexOptions): Driver => {
 
   const readThread = (session: string) => connection.call("thread/read", { threadId: session, includeTurns: false });
 
+  /**
+   * Whether the newest turn is running and its last item is a `clock.sleep`. A server that cannot answer, or answers
+   * in a shape the driver does not know, reads as awake: the thread is then treated as busy, as before this check.
+   */
+  const isAsleep = async (session: string): Promise<boolean> => {
+    const turns = await connection.call("thread/turns/list", { threadId: session, limit: 1, sortDirection: "desc", itemsView: "full" });
+    if (!turns.ok) return false;
+    const parsed = turnsListSchema.safeParse(turns.result);
+    if (!parsed.success) return false;
+    const newest = parsed.data.data[0];
+    return newest !== undefined && newest.status === "inProgress" && newest.items.at(-1)?.type === "sleep";
+  };
+
+  /** Only a loaded, active thread can be asleep, so only those cost the extra read. */
+  const asleepIfActive = (thread: Thread, loaded: boolean): Promise<boolean> =>
+    loaded && thread.status.type === "active" ? isAsleep(thread.id) : Promise.resolve(false);
+
   const list: Driver["list"] = async () => {
     const listed = await connection.call("thread/list", { limit: LIST_LIMIT, sortKey: "updated_at", sortDirection: "desc" });
     if (!listed.ok) throw new Error(`thread/list failed: ${failureText(listed.failure)}`);
@@ -85,7 +109,9 @@ export const createCodexDriver = (options: CodexOptions): Driver => {
     if (!threads.success || !ids.success) throw new Error("the app-server answered thread/list or thread/loaded/list in a shape the driver does not know");
     const inMemory = new Set(ids.data.data);
     const at = now();
-    return threads.data.data.slice(0, LIST_LIMIT).map((thread) => seen(thread, inMemory.has(thread.id), at));
+    const kept = threads.data.data.slice(0, LIST_LIMIT);
+    const asleep = await Promise.all(kept.map((thread) => asleepIfActive(thread, inMemory.has(thread.id))));
+    return kept.map((thread, i) => seen(thread, inMemory.has(thread.id), at, asleep[i] ?? false));
   };
 
   const status: Driver["status"] = async (session) => {
@@ -96,7 +122,7 @@ export const createCodexDriver = (options: CodexOptions): Driver => {
     }
     const parsed = threadReadSchema.safeParse(read.result);
     if (!parsed.success) throw new Error("the app-server answered thread/read in a shape the driver does not know");
-    return seen(parsed.data.thread, true, now());
+    return seen(parsed.data.thread, true, now(), await asleepIfActive(parsed.data.thread, true));
   };
 
   const refused = (detail: string, retry: boolean): Delivered => ({ ok: false, retry, detail });
@@ -127,6 +153,7 @@ export const createCodexDriver = (options: CodexOptions): Driver => {
       return turnStartSchema.safeParse(started.result).success ? { ok: true, certainty: "confirmed" } : unexpected("turn/start");
     }
     if (kind === "active") {
+      if (await isAsleep(session)) return refused(SLEEPING_TURN, true);
       const queued = await connection.call("thread/queue/add", { threadId: session, clientUserMessageId: newId(), input: textInput(text) });
       if (!queued.ok) return sendFailed("thread/queue/add", queued.failure);
       return queueAddSchema.safeParse(queued.result).success ? { ok: true, certainty: "confirmed" } : unexpected("thread/queue/add");

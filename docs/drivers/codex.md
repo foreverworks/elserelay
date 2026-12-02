@@ -14,6 +14,15 @@ The driver is a second client of the app-server the agent already runs.
   claim `confirmed`.
 - Busy thread: `thread/queue/add`, so a message waits for the running turn instead
   of joining it.
+- Busy thread whose turn is asleep in `clock.sleep`: nothing. The queue never starts a
+  message behind such a turn, so the driver reports the thread as `cold`, and the
+  broker keeps the message `queued` (not `delivered`) until the turn ends and the
+  thread is idle again; then `turn/start` delivers it. A message handed out anyway
+  (a rule that wakes, or a sleep that began after the last list) is refused with
+  `retry`, so it goes back to the queue. The driver finds the sleep with
+  `thread/turns/list` (newest turn, items in full): a turn `inProgress` whose last
+  item has type `sleep`. A server that cannot answer that call reads as awake, as
+  before.
 - The driver never calls `thread/resume`, `thread/shellCommand` or
   `thread/inject_items`, sends no per-turn overrides (model, sandbox, approvals),
   and never answers an approval request.
@@ -95,6 +104,10 @@ started with `-c` options that add the gateway as an MCP server.
   and a queued message is not started: two waited more than four minutes, until the
   first client sent `turn/start`, which joined the turn and ended the sleep. The broker
   had marked both `delivered`. `thread/queue/add` never wakes a sleeping turn.
+  Since elserelay#7 the driver no longer queues behind such a turn (see The choice).
+- **Observed without a login (contract test, codex-cli 0.173.0):** `thread/turns/list`
+  with `limit: 1`, `sortDirection: "desc"` and `itemsView: "full"`, from a client that
+  never resumed the thread, returns the running turn as `inProgress`, with its items.
 - **Observed:** an approval request is `item/commandExecution/requestApproval`, sent to
   the client that started the thread and, in a run with two connected clients, to no
   other. The thread status was `active` with `waitingOnApproval`. After 20 seconds with
@@ -127,9 +140,13 @@ started with `-c` options that add the gateway as an MCP server.
 
 - A thread the interactive CLI created and holds open. The CLI could not be driven
   without a terminal, so only a thread made by `codex exec` was measured.
-- What the driver should do for a turn that is asleep in `clock.sleep`. The queue never
-  reaches it (see above). `turn/start` ends the sleep but joins the turn, which the
-  driver was built not to do. This is a decision, not a measurement.
+- That `thread/turns/list` shows the `sleep` item of a turn while it sleeps, to a client
+  that never resumed the thread. The protocol types have the item (`SleepItem`, "emitted
+  by the interruptible `clock.sleep` tool") and the contract test shows the running turn
+  with its items, but no signed-in run has put a turn to sleep since the check was added.
+  If the item does not show, the driver queues as it did before.
+- Whether a message to a sleeping turn should wake it instead of waiting. `turn/start`
+  ends the sleep but joins the turn, which the driver was built not to do, so it waits.
 - The gap between two queued turns: the status is `idle` for an instant, and a driver
   that reads it then would use `turn/start` while a queued message is about to start.
   Nothing was delivered in that gap during the runs.
