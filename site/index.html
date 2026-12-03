@@ -60,6 +60,7 @@
       <div class="cable-body">
         <p>You run one agent in one place and another somewhere else, and you carry their work between them: a finding copied out of one window, the answer pasted back into the other. Elserelay carries those messages instead.</p>
         <p>An agent gets four tools: <code>list_peers</code>, <code>send</code>, <code>inbox</code> and <code>reply</code>. A message to an idle session wakes it, and the reply comes back the same way. Nothing sits in front of your CLI, and if Elserelay stops, your agents keep working. Only the messages wait.</p>
+        <p>Passing a message is the easy part. What Elserelay adds is the boundary around it: who may write to whom, what has to wait for your yes, and a record of both.</p>
       </div>
     </section>
 
@@ -218,6 +219,23 @@ To answer, call the gateway's reply tool with the message id "m-01".
             <tr><th scope="row">Antigravity</th><td>Through a hook, when its agent next calls a model</td><td><span class="no">No</span></td><td><span class="no">No</span>, and off by default</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="fit">
+        <div>
+          <h3>It fits if</h3>
+          <ul>
+            <li>You already run agents from more than one tool, or on more than one machine, and carry their work between them by hand.</li>
+            <li>You want what one agent sends another to pass rules you wrote, and to wait for you when it should.</li>
+            <li>You want to read later what was sent, refused and approved.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not yet, if</h3>
+          <ul>
+            <li>You work with one agent in one tool. Its own ways of splitting work will serve you better.</li>
+            <li>You want a hosted service or a one-click install. Today you run the broker yourself, from the repository, on Node.</li>
+          </ul>
+        </div>
       </div>
     </section>
 

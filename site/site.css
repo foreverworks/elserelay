@@ -251,6 +251,12 @@ th, td { text-align: left; vertical-align: top; padding: var(--space-md) var(--s
 thead th { font-weight: 500; color: var(--color-ink-3); font-size: var(--text-xs); }
 tbody th { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); white-space: nowrap; }
 td { color: var(--color-ink-2); }
+/* who it fits: two quiet lists under the table */
+.fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); margin-top: var(--space-3xl); max-width: 60rem; }
+.fit h3 { font-size: var(--text-xl); margin-bottom: var(--space-sm); }
+.fit ul { list-style: none; margin: 0; padding: 0; }
+.fit li { border-top: var(--rule-hair); padding: var(--space-sm) 0; color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.55; }
+@media (min-width: 48rem) { .fit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3xl); } }
 .yes { color: var(--color-ok); font-weight: 600; }
 .yes::before { content: "✓ "; }
 .no { color: var(--color-no); font-weight: 600; }
