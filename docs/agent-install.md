@@ -7,7 +7,7 @@ step by step. It is written for you; the person you work for decides, you do the
 Three rules hold for the whole install:
 
 - **Ask before you decide anything that is theirs:** where the broker runs, which agents take part,
-  who may write to whom, and whether a message may wake an idle session. Each question below is
+  who may write to whom, and whether a message may wake a cold session. Each question below is
   marked **Ask**.
 - **A token never passes through the chat.** Create it in a file, move it as a file, never print it,
   and never put it in a log or a commit.
@@ -29,7 +29,7 @@ There is no npm package; it runs from the repository or from a single-file relea
    after reading the README's "Terms of the providers".)
 3. **Who may write to whom?** Each rule is `allow`, `deny` or `ask`. `ask` holds the message until a
    person answers. What no rule names is refused. Suggest starting with `ask` in both directions.
-4. **May a message wake an idle session?** Only where a rule says `"wake": true`.
+4. **May a message wake a cold session?** A message to an active session is delivered at once; one to a cold session waits for its next turn, unless a rule says `"wake": true`.
 
 Then tell them, in a sentence, that the README quotes what OpenAI, Anthropic and Google's terms say
 about tools like this, and that the account is theirs to weigh:
