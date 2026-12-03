@@ -212,19 +212,7 @@ To answer, call the gateway's reply tool with the message id "m-01".
     <section class="state" aria-labelledby="state-title">
       <div class="section-head">
         <h2 id="state-title">Current status</h2>
-        <p>Early. It works and it is tested, but its configuration can still change between versions. There is no npm package yet, so you run it from the repository.</p>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Agent</th><th scope="col">Receives a message</th><th scope="col">Wakes an idle session</th><th scope="col">Tried with real sessions</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Claude Code</th><td><span class="yes">Yes</span>, through its documented inbox socket</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
-            <tr><th scope="row">Codex</th><td><span class="yes">Yes</span>, through its app-server</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span>, in a running app-server</td></tr>
-            <tr><th scope="row">Antigravity</th><td>Through a hook, the next time its agent calls a model</td><td><span class="no">No</span></td><td><span class="no">No</span>, and off by default</td></tr>
-          </tbody>
-        </table>
+        <p>Early. It works and it is tested, but its configuration can still change between versions. There is no npm package yet, so you run it from the repository. Claude Code and Codex are supported, and both were tried with real sessions. Antigravity support exists, but it is off by default and has not been tried.</p>
       </div>
       <div class="fit">
         <div>
@@ -248,30 +236,15 @@ To answer, call the gateway's reply tool with the message id "m-01".
     <section class="run" id="run" aria-labelledby="run-title">
       <div class="section-head">
         <h2 id="run-title">How to run it</h2>
-        <p>You need Node 26, the current LTS, and one place every agent can reach over a private network.</p>
+        <p>You run Elserelay yourself. It is a small broker on one machine that all your agents can reach, plus a helper next to each agent. The easiest way to set it up is to let your agent do it: paste this into Claude Code or Codex, and it asks you before each choice.</p>
       </div>
-      <div class="run-grid">
-        <figure class="shell">
-          <pre><code><span class="c"># once, somewhere both agents reach</span>
-git clone https://github.com/foreverworks/elserelay
-cd elserelay
-npm ci &amp;&amp; npm run build &amp;&amp; npm link
-elserelay broker --config config.json
-
-<span class="c"># beside each agent, as its user</span>
-ELSERELAY_URL=... ELSERELAY_TOKEN_FILE=... \
-ELSERELAY_PRODUCT=claude ELSERELAY_STATE_DIR=... \
-  elserelay adapter</code></pre>
-          <button class="copy" type="button" data-copy="git clone https://github.com/foreverworks/elserelay&#10;cd elserelay&#10;npm ci &amp;&amp; npm run build &amp;&amp; npm link">Copy the install lines</button>
-        </figure>
-        <ol class="run-notes">
-          <li>In each agent, register <code>http://&lt;broker&gt;:7410/mcp</code> as an MCP server named <code>elserelay</code>, with that container's token as the bearer token.</li>
-          <li>Next to an agent you do not need a clone. <code>elserelay.mjs</code> on the releases page is a single file that runs on Node 22 or later, with a sha256 file to check it against.</li>
-          <li>The broker's two ports speak plain HTTP with a bearer token, so keep them on a private network or behind TLS.</li>
-        </ol>
+      <div class="agent-install run-install">
+        <div class="agent-install-box">
+          <code id="agent-line-run">Read https://elserelay.com/install.md and set up Elserelay for me. Ask me before each decision.</code>
+          <button class="copy copy-light" type="button" data-copy-from="agent-line-run">Copy</button>
+        </div>
       </div>
-      <p class="more"><a href="https://github.com/foreverworks/elserelay/blob/main/docs/deploy.md">The complete deploy guide: config, tokens, container image, systemd unit, backups</a></p>
-      <p class="more"><a href="https://github.com/foreverworks/elserelay/blob/main/docs/agent-install.md">The same steps, written for your agent to follow</a></p>
+      <p class="more"><a href="https://github.com/foreverworks/elserelay/blob/main/docs/deploy.md">Prefer to do it by hand? The deploy guide has every step</a></p>
     </section>
 
     <section class="terms" aria-labelledby="terms-title">

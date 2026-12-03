@@ -181,7 +181,7 @@ figcaption { color: var(--color-ink-3); font-size: var(--text-xs); margin-top: v
 
 /* ---------- delivered ---------- */
 .delivered-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
-.transcript pre, .config pre, .shell pre {
+.transcript pre, .config pre {
   margin: 0; padding: var(--space-lg); border-radius: var(--radius-md);
   font-size: 0.8125rem; line-height: 1.65; overflow-x: auto;
 }
@@ -244,29 +244,15 @@ figcaption { color: var(--color-ink-3); font-size: var(--text-xs); margin-top: v
   .scenarios li span:last-of-type { font-size: var(--text-md); }
 }
 
-/* ---------- state table ---------- */
-.table-wrap { overflow-x: auto; border-top: var(--rule-strong); }
-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); min-width: 36rem; }
-th, td { text-align: left; vertical-align: top; padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: var(--rule-hair); }
-thead th { font-weight: 500; color: var(--color-ink-3); font-size: var(--text-xs); }
-tbody th { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); white-space: nowrap; }
-td { color: var(--color-ink-2); }
-/* who it fits: two quiet lists under the table */
+/* ---------- state: who it fits, two quiet lists ---------- */
 .fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); margin-top: var(--space-3xl); max-width: 60rem; }
 .fit h3 { font-size: var(--text-xl); margin-bottom: var(--space-sm); }
 .fit ul { list-style: none; margin: 0; padding: 0; }
 .fit li { border-top: var(--rule-hair); padding: var(--space-sm) 0; color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.55; }
 @media (min-width: 48rem) { .fit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3xl); } }
-.yes { color: var(--color-ok); font-weight: 600; }
-.yes::before { content: "✓ "; }
-.no { color: var(--color-no); font-weight: 600; }
-.no::before { content: "× "; }
 
 /* ---------- run ---------- */
-.run-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
-.shell { position: relative; }
-.shell pre { background: var(--color-night); color: var(--color-night-ink); padding-bottom: calc(var(--space-lg) + 48px); }
-.shell .c { color: var(--color-night-ink-2); }
+.run-install { max-width: 40rem; border-top: 0; padding-top: 0; margin-bottom: var(--space-lg); }
 .copy {
   position: absolute; right: var(--space-sm); bottom: var(--space-sm);
   min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-sm);
@@ -283,11 +269,6 @@ td { color: var(--color-ink-2); }
 .copy-light[data-state="done"] { color: var(--color-paper); background: var(--color-accent); border-color: var(--color-accent); }
 .copy[data-state="done"] { color: var(--color-night-ok); }
 .copy[data-state="error"] { color: var(--color-night-ask); }
-.run-notes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-md); }
-.run-notes li { border-top: var(--rule-hair); padding-top: var(--space-sm); color: var(--color-ink-2); }
-.run-notes li:first-child { border-top: var(--rule-strong); }
-.run-notes code { white-space: normal; overflow-wrap: anywhere; }
-@media (min-width: 60rem) { .run-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-3xl); } }
 
 /* ---------- terms ---------- */
 .terms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
