@@ -11,10 +11,13 @@ step beyond the script.
   and, in `steps`, the fraction of the film where each step starts (the moment its instrument acts).
   On a phone the scene is wider than the screen and pans with the signal. Without the frames, or
   with reduced motion, the section is the still and the three steps.
-- The still and the film were generated with fal: Nano Banana Pro for the scene (`img/scene-*.jpg`),
-  MiniMax H3 Max image to video (10 s) from that still for the film. New frames from a clip:
-  `ffmpeg -i clip.mp4 -vf "select='not(mod(n\,3))',setpts=N/TB,scale=1280:732" -fps_mode vfr -c:v libwebp -quality 72 site/img/film/%04d.webp`,
-  then update `count` and `steps` in `manifest.json`.
+- The scene and the film were generated with fal: Nano Banana Pro for the still, MiniMax H3 Max
+  image to video (10 s) from that still for the film, then the ByteDance video upscaler (2x, to
+  2684x1536). H3 won against two Kling v3 Pro takes of the same prompt: Kling warped a relay or
+  left the knife switch half open. The poster (`img/scene-*.jpg`) is the film's first frame, so
+  nothing jumps when the frames take over. New frames from a clip:
+  `ffmpeg -i clip.mp4 -vf "select='not(mod(n\,3))',setpts=N/TB,scale=1920:1098:flags=lanczos" -fps_mode vfr -c:v libwebp -quality 74 site/img/film/%04d.webp`,
+  then update `count`, `width`, `height` and `steps` in `manifest.json`.
 - Paper, ink and type follow Elsewire's tokens, so the two read as one family; the accent is
   verdigris instead of copper.
 
