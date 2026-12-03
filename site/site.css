@@ -303,6 +303,9 @@ td { color: var(--color-ink-2); }
 .foot-links a { color: var(--color-night-ink); white-space: nowrap; }
 .foot-links a:hover { color: var(--color-night-accent); }
 .foot-fine { color: var(--color-night-ink-2); font-size: var(--text-xs); }
+.foot-made { color: var(--color-night-ink-2); font-size: var(--text-sm); margin-bottom: var(--space-xs); }
+.foot-made a { color: var(--color-night-ink); text-decoration-color: var(--color-night-line); }
+.foot-made a:hover { color: var(--color-night-accent); text-decoration-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
