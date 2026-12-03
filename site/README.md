@@ -3,6 +3,12 @@
 One static page: `index.html`, `tokens.css`, `site.css` and `film.js`. No framework and no build
 step beyond the script.
 
+It is served at https://elserelay.com from the Vercel project `elserelay-landing`. That project
+is not linked to this repository: its build downloads `site/` from `main` as a GitHub tarball, so a
+change goes live when `main` has it and the project is deployed again (a new production deployment
+of the same project, or "Redeploy" in Vercel). `www.elserelay.com` redirects to the apex; DNS is at
+Porkbun.
+
 - `film.js` is built from `src/film.ts`: `node site/build.ts` from the repository root strips the
   types with Node alone.
 - `img/film/` holds the frames of the scene: a relay (the sending session), a knife switch (the
