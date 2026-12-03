@@ -9,6 +9,9 @@ change goes live when `main` has it and the project is deployed again (a new pro
 of the same project, or "Redeploy" in Vercel). `www.elserelay.com` redirects to the apex; DNS is at
 Porkbun.
 
+`vercel.json` serves `https://elserelay.com/install.md` (and `/install`) straight from
+`docs/agent-install.md` on `main`, so the line in the hero stays short and the doc has one source.
+
 - `film.js` is built from `src/film.ts`: `node site/build.ts` from the repository root strips the
   types with Node alone.
 - `img/film/` holds the frames of the scene: a relay (the sending session), a knife switch (the
