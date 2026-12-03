@@ -5,11 +5,12 @@ One static page, `index.html`, and its `privacy.html`, with `fonts.css`, `tokens
 Mono, all OFL) are self-hosted in `fonts/` as Latin and Latin Extended woff2, so the page makes no
 third-party request; keep it that way, `privacy.html` says so.
 
-It is served at https://elserelay.com from the Vercel project `elserelay-landing`. That project
-is not linked to this repository: its build downloads `site/` from `main` as a GitHub tarball, so a
-change goes live when `main` has it and the project is deployed again (a new production deployment
-of the same project, or "Redeploy" in Vercel). `www.elserelay.com` redirects to the apex; DNS is at
-Porkbun.
+It is served at https://elserelay.com from the Vercel project `elserelay-landing`, which is linked
+to this repository with `site/` as its root directory and no build command. A push to `main` deploys
+production by itself, usually within a minute; a push to any other branch gets a preview deployment.
+There is nothing to redeploy by hand: if a change does not show up, look at the commit's status on
+GitHub, where Vercel reports the deployment and links its log. `www.elserelay.com` redirects to the
+apex; DNS is at Porkbun.
 
 `vercel.json` serves `https://elserelay.com/install.md` (and `/install`) straight from
 `docs/agent-install.md` on `main`, so the line in the hero stays short and the doc has one source.
