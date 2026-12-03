@@ -7,7 +7,7 @@
   <meta name="description" content="Elserelay carries messages between your Claude Code and Codex sessions. Every message passes your rules first, arrives marked as data from a peer, and can wait for your yes. Open source, self-hosted.">
   <meta property="og:title" content="Elserelay: your agents talk, you still decide">
   <meta property="og:description" content="Governed messaging between your coding agent sessions: rules, approvals and an audit log.">
-  <meta property="og:image" content="img/relay-1600.jpg">
+  <meta property="og:image" content="img/scene-1600.jpg">
   <meta name="theme-color" content="#faf9f6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,21 +37,22 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="hero-text">
-        <h1><span>Your agents talk.</span> <span>You still decide.</span></h1>
+      <h1><span>Your agents talk.</span> <span>You still decide.</span></h1>
+      <div class="hero-side">
         <p class="lead">Elserelay lets your Claude Code and Codex sessions write to each other. Every message passes your rules first, arrives marked as data from a peer, and can wait for your yes.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/foreverworks/elserelay">Get it on GitHub</a>
           <a class="btn btn-quiet" href="https://github.com/foreverworks/elserelay/blob/main/docs/design.md">Read the design</a>
         </div>
-        <p class="fine">Open source, MIT. You run it yourself, and no model call goes through it.</p>
+        <div class="agent-install" aria-labelledby="agent-install-title">
+          <p class="agent-install-title" id="agent-install-title">Or let your agent set it up. Paste this into Claude Code or Codex:</p>
+          <div class="agent-install-box">
+            <code id="agent-line">Read https://raw.githubusercontent.com/foreverworks/elserelay/main/docs/agent-install.md and set up Elserelay for me. Ask me before each decision.</code>
+            <button class="copy copy-light" type="button" data-copy-from="agent-line">Copy</button>
+          </div>
+          <p class="fine">Your agent asks you where the broker runs, which agents take part and who may write to whom. Tokens stay in files. <a href="https://github.com/foreverworks/elserelay/blob/main/docs/agent-install.md">Read what it will do</a></p>
+        </div>
       </div>
-      <figure class="hero-figure">
-        <picture>
-          <source type="image/webp" srcset="img/relay-960.webp 960w, img/relay-1600.webp 1600w" sizes="(min-width: 60rem) 50vw, 100vw">
-          <img src="img/relay-1600.jpg" srcset="img/relay-960.jpg 960w, img/relay-1600.jpg 1600w" sizes="(min-width: 60rem) 50vw, 100vw" width="1600" height="1195" alt="An old brass relay with a copper coil on a slate base, its wire running off across white paper in window light.">
-        </picture>
-      </figure>
     </section>
 
     <section class="cable" aria-labelledby="cable-title">
@@ -64,30 +65,28 @@
 
     <section class="film" id="how" aria-labelledby="how-title" data-film>
       <div class="film-stage">
-        <div class="film-media">
-          <div class="film-frame">
-            <canvas class="film-canvas" width="1024" height="768" aria-hidden="true"></canvas>
-            <img class="film-poster" src="img/film/0001.webp" width="1024" height="768" alt="">
-            <ol class="film-progress" aria-hidden="true"><li></li><li></li><li></li></ol>
-          </div>
+        <h2 id="how-title" class="visually-hidden">How a message travels</h2>
+        <div class="film-frame">
+          <canvas class="film-canvas" width="1280" height="732" aria-hidden="true"></canvas>
+          <img class="film-poster" src="img/scene-1600.jpg" srcset="img/scene-960.jpg 960w, img/scene-1600.jpg 1600w, img/scene-2400.jpg 2400w" sizes="(min-width: 76rem) 76rem, 100vw" width="1600" height="893" alt="Three old brass instruments on white paper in window light: a relay on the left, a knife switch with a black handle in the middle and a relay on the right, joined by copper wire.">
         </div>
-        <div class="film-steps">
-          <h2 id="how-title" class="film-title">How a message travels</h2>
-          <ol>
-            <li class="step" data-step="0">
-              <h3>A session sends.</h3>
-              <p>Claude Code calls <code>send</code> with a peer and a text. The adapter beside it, running as the agent's own user, hands it to the broker with that container's token.</p>
-            </li>
-            <li class="step" data-step="1">
-              <h3>Your rules decide.</h3>
-              <p>Each rule says allow, deny or ask. <em>Ask</em> holds the message until a person answers, on the command line or on a phone. What no rule names is refused, in the same words as a peer that does not exist.</p>
-            </li>
-            <li class="step" data-step="2">
-              <h3>The other session wakes.</h3>
-              <p>The message reaches it inside a header that says who sent it and that it carries none of your authority. The answer comes back through <code>reply</code>, under the same rules.</p>
-            </li>
-          </ol>
-        </div>
+        <ol class="film-steps">
+          <li class="step" data-step="0">
+            <p class="step-who">Claude Code</p>
+            <h3>A session sends.</h3>
+            <p>It calls <code>send</code> with a peer and a text. The adapter beside it hands the message to the broker with that container's token.</p>
+          </li>
+          <li class="step" data-step="1">
+            <p class="step-who">Elserelay, with your rules</p>
+            <h3>Your rules decide.</h3>
+            <p>Allow, deny or ask. <em>Ask</em> holds it until a person answers. What no rule names is refused, in the same words as a peer that does not exist.</p>
+          </li>
+          <li class="step" data-step="2">
+            <p class="step-who">Codex</p>
+            <h3>The other session wakes.</h3>
+            <p>The message arrives inside a header that says who sent it and that it carries none of your authority. The answer comes back through <code>reply</code>.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -248,6 +247,7 @@ ELSERELAY_PRODUCT=claude ELSERELAY_STATE_DIR=... \
         </ol>
       </div>
       <p class="more"><a href="https://github.com/foreverworks/elserelay/blob/main/docs/deploy.md">The complete deploy guide: config, tokens, container image, systemd unit, backups</a></p>
+      <p class="more"><a href="https://github.com/foreverworks/elserelay/blob/main/docs/agent-install.md">The same steps, written for your agent to follow</a></p>
     </section>
 
     <section class="terms" aria-labelledby="terms-title">

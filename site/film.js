@@ -1,83 +1,79 @@
 // Built from src/film.ts by build.ts; edit that file, not this one.
-// The pinned film: frames of the relay closing, drawn on a canvas as the section scrolls past,
-// and the step beside it that matches. Without frames, or with reduced motion, the section stays a
-// plain document (the poster still and the three steps one under the other).
+// The pinned film: frames of the scene (a relay, the switch, the second relay) drawn on a canvas as the
+// section scrolls past, with the step under each instrument lit when the film reaches it. Without the
+// frames, or with reduced motion, the section stays a plain document: the still and the three steps.
 
-             
-                                
-                                     
-                                         
-                                        
-                                               
+                 
+                         
+                         
+                          
+                           
+                                                                                                
+                                    
   
 
-                                                                                                                      
+             
+                                     
+                                         
+                                               
+                                     
+  
+
+/** The film plays over this share of the section's scroll; the rest holds the last frame. */
+const PLAYS_OVER = 0.88;
 
 const frameUrl = (pattern        , index        )         => pattern.replace("{n}", String(index + 1).padStart(4, "0"));
 
-/** Where the section is: 0 when its top reaches the top of the screen, 1 when its bottom reaches the bottom. */
+/** 0 when the section's top reaches the top of the screen, 1 when its bottom reaches the bottom. */
 const progressOf = (section             )         => {
   const box = section.getBoundingClientRect();
   const travel = box.height - window.innerHeight;
   return travel <= 0 ? 0 : Math.min(1, Math.max(0, -box.top / travel));
 };
 
-/** The film runs over the first 85% of the scroll, so the last frame holds while the last step is read. */
-const frameAt = (progress        , count        )         => Math.min(count - 1, Math.round((Math.min(progress / 0.85, 1)) * (count - 1)));
+const filmAt = (progress        )         => Math.min(1, progress / PLAYS_OVER);
 
-const stepAt = (progress        , count        )         => Math.min(count - 1, Math.floor(progress * count));
+const frameAt = (film        , count        )         => Math.min(count - 1, Math.round(film * (count - 1)));
+
+/** The last step whose start the film has reached. */
+const stepAt = (film        , starts                   )         =>
+  starts.reduce((current, start, index) => (film >= start ? index : current), 0);
 
 const draw = (film      , index        )       => {
   const frame = film.frames[index];
   const context = film.canvas.getContext("2d");
-  if (frame === undefined || context === null || !frame.complete || frame.naturalWidth === 0) return;
+  if (frame === undefined || context === null) return;
   context.drawImage(frame, 0, 0, film.canvas.width, film.canvas.height);
 };
 
 const show = (film      , progress        )       => {
-  draw(film, frameAt(progress, film.frames.length));
-  const step = stepAt(progress, film.steps.length);
-  film.steps.forEach((element, i) => element.classList.toggle("is-on", i === step));
-  film.dots.forEach((element, i) => element.classList.toggle("is-on", i <= step));
+  const at = filmAt(progress);
+  draw(film, frameAt(at, film.frames.length));
+  film.canvas.closest             ("[data-film]")?.style.setProperty("--pan", at.toFixed(4));
+  const step = stepAt(at, film.starts);
+  film.steps.forEach((element, index) => {
+    element.classList.toggle("is-on", index === step);
+    element.classList.toggle("is-done", index < step);
+  });
 };
 
 const loadFrames = (manifest          )                              =>
   Promise.all(
-    Array.from({ length: manifest.count }, (_, i) => {
+    Array.from({ length: manifest.count }, (_, index) => {
       const image = new Image();
       image.decoding = "async";
-      image.src = frameUrl(manifest.pattern, i);
+      image.src = frameUrl(manifest.pattern, index);
       return image.decode().then(() => image);
     }),
   );
 
-const start = async (section             )                => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canvas = section.querySelector                   (".film-canvas");
-  if (reduced || canvas === null) {
-    section.classList.add("is-static");
-    return;
-  }
-  let manifest          ;
-  try {
-    manifest = (await (await fetch("img/film/manifest.json")).json())            ;
-  } catch {
-    section.classList.add("is-static");
-    return;
-  }
+const play = async (section             , canvas                   )                => {
+  const manifest = (await (await fetch("img/film/manifest.json")).json())            ;
+  const frames = await loadFrames(manifest);
+  if (frames.length === 0) throw new Error("no frames");
   canvas.width = manifest.width;
   canvas.height = manifest.height;
-  const film       = {
-    section,
-    canvas,
-    steps: Array.from(section.querySelectorAll             (".step")),
-    dots: Array.from(section.querySelectorAll             (".film-progress li")),
-    frames: await loadFrames(manifest).catch(() => []),
-  };
-  if (film.frames.length === 0) {
-    section.classList.add("is-static");
-    return;
-  }
+  const film       = { canvas, frames, steps: Array.from(section.querySelectorAll             (".step")), starts: manifest.steps };
   let pending = false;
   const onScroll = ()       => {
     if (pending) return;
@@ -93,33 +89,52 @@ const start = async (section             )                => {
   window.addEventListener("resize", onScroll);
 };
 
-/** The copy button: copies its data-copy text, says so for two seconds, and says when it could not. */
+const start = (section             )       => {
+  const canvas = section.querySelector                   (".film-canvas");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || canvas === null) {
+    section.classList.add("is-static");
+    return;
+  }
+  section.querySelector(".step")?.classList.add("is-on");
+  // Fetch the frames only when the section comes near, so the first screen loads light.
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      watcher.disconnect();
+      play(section, canvas).catch(() => section.classList.add("is-static"));
+    },
+    { rootMargin: "150% 0px" },
+  );
+  watcher.observe(section);
+};
+
+/** A copy button copies its data-copy text, or the text of the element data-copy-from names. */
 const wireCopy = (button                   )       => {
   const label = button.textContent ?? "";
   button.addEventListener("click", () => {
-    const text = button.dataset["copy"] ?? "";
-    navigator.clipboard.writeText(text).then(
-      () => {
-        button.dataset["state"] = "done";
-        button.textContent = "Copied";
-      },
-      () => {
-        button.dataset["state"] = "error";
-        button.textContent = "Copy failed, select the text";
-      },
-    ).finally(() => {
-      window.setTimeout(() => {
-        delete button.dataset["state"];
-        button.textContent = label;
-      }, 2000);
-    });
+    const from = button.dataset["copyFrom"];
+    const text = from === undefined ? (button.dataset["copy"] ?? "") : (document.getElementById(from)?.textContent ?? "");
+    navigator.clipboard
+      .writeText(text)
+      .then(
+        () => {
+          button.dataset["state"] = "done";
+          button.textContent = "Copied";
+        },
+        () => {
+          button.dataset["state"] = "error";
+          button.textContent = "Select and copy";
+        },
+      )
+      .finally(() => {
+        window.setTimeout(() => {
+          delete button.dataset["state"];
+          button.textContent = label;
+        }, 2000);
+      });
   });
 };
 
-const film = document.querySelector             ("[data-film]");
-if (film !== null) {
-  // Show the first step at once; the frames arrive after.
-  film.querySelector(".step")?.classList.add("is-on");
-  void start(film);
-}
-document.querySelectorAll                   ("button[data-copy]").forEach(wireCopy);
+const section = document.querySelector             ("[data-film]");
+if (section !== null) start(section);
+document.querySelectorAll                   ("button[data-copy], button[data-copy-from]").forEach(wireCopy);

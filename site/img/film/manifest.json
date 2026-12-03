@@ -1,1 +1,1 @@
-{ "count": 62, "width": 1024, "height": 768, "pattern": "img/film/{n}.webp" }
+{ "count": 81, "width": 1280, "height": 732, "pattern": "img/film/{n}.webp", "steps": [0, 0.28, 0.65] }
