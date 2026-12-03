@@ -1,0 +1,77 @@
+/* Elserelay tokens. Paper, ink and type are Elsewire's (packages/tokens in foreverworks/elsewire),
+ * so the two read as one family; the accent is verdigris, the patina copper takes on, instead of copper. */
+:root {
+  /* colour, light */
+  --color-paper: oklch(98.2% 0.004 85);
+  --color-surface: oklch(99.6% 0.002 85);
+  --color-sunken: oklch(95.5% 0.006 85);
+  --color-line: oklch(90% 0.008 80);
+  --color-line-strong: oklch(66% 0.01 75);
+  --color-ink: oklch(21.5% 0.008 70);
+  --color-ink-2: oklch(43% 0.01 70);
+  --color-ink-3: oklch(52% 0.01 70);
+  --color-accent: oklch(47% 0.075 195);
+  --color-accent-press: oklch(40% 0.07 195);
+  --color-accent-wash: oklch(94% 0.025 195);
+  --color-on-accent: oklch(99.6% 0.002 85);
+  --color-copper: oklch(53% 0.115 55);
+  --color-ok: oklch(50% 0.1 150);
+  --color-no: oklch(51% 0.15 27);
+  --color-night: oklch(17% 0.006 70);
+  --color-night-ink: oklch(93% 0.006 80);
+  --color-night-ink-2: oklch(72% 0.01 75);
+  --color-night-accent: oklch(76% 0.08 190);
+  --color-night-line: oklch(30% 0.008 70);
+  --color-focus: oklch(47% 0.075 195);
+  --color-night-2: oklch(25% 0.008 70);
+  --color-night-3: oklch(30% 0.008 70);
+  --color-night-ok: oklch(78% 0.1 150);
+  --color-night-ask: oklch(80% 0.1 70);
+  --color-ok-wash: oklch(50% 0.1 150 / 0.08);
+  --color-copper-wash: oklch(53% 0.115 55 / 0.08);
+  --color-step-off: oklch(21.5% 0.008 70 / 0.18);
+  --shadow-photo: 0 1px 0 var(--color-line), 0 30px 60px -32px oklch(21.5% 0.008 70 / 0.35);
+
+  /* type */
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+  --text-display: clamp(2.75rem, 1.2rem + 6vw, 6rem);
+
+  /* space, 4 pt */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4.5rem;
+  --space-4xl: 7rem;
+
+  --measure: 62ch;
+  --page: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --rule-hair: 1px solid var(--color-line);
+  --rule-strong: 1px solid var(--color-ink);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-tap: 120ms;
+  --dur-settle: 200ms;
+  --dur-reveal: 480ms;
+}
