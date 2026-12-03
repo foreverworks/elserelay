@@ -314,3 +314,14 @@ td { color: var(--color-ink-2); }
 }
 
 .nowrap { white-space: nowrap; }
+
+/* ---------- footer contact, legal pages ---------- */
+.foot-contact { color: var(--color-night-ink-2); font-size: var(--text-sm); margin-bottom: var(--space-md); }
+.foot-contact a { color: var(--color-night-ink); text-decoration-color: var(--color-night-line); }
+.foot-contact a:hover { color: var(--color-night-accent); text-decoration-color: currentColor; }
+.legal { max-width: var(--page); margin: 0 auto; padding: var(--space-2xl) var(--gutter) var(--space-4xl); }
+.legal > * { max-width: var(--measure); }
+.legal h1 { font-size: var(--text-3xl); margin-bottom: var(--space-sm); }
+.legal h2 { font-size: var(--text-xl); margin-top: var(--space-2xl); margin-bottom: var(--space-sm); }
+.legal p { margin-top: var(--space-sm); color: var(--color-ink-2); }
+.legal .updated { color: var(--color-ink-3); font-size: var(--text-sm); }

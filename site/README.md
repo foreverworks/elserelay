@@ -1,7 +1,9 @@
 # The Elserelay site
 
-One static page: `index.html`, `tokens.css`, `site.css` and `film.js`. No framework and no build
-step beyond the script.
+One static page, `index.html`, and its `privacy.html`, with `fonts.css`, `tokens.css`, `site.css` and
+`film.js`. No framework and no build step beyond the script. The fonts (Newsreader, Inter, IBM Plex
+Mono, all OFL) are self-hosted in `fonts/` as Latin and Latin Extended woff2, so the page makes no
+third-party request; keep it that way, `privacy.html` says so.
 
 It is served at https://elserelay.com from the Vercel project `elserelay-landing`. That project
 is not linked to this repository: its build downloads `site/` from `main` as a GitHub tarball, so a
